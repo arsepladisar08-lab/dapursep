@@ -9,6 +9,7 @@ import type {
 import { SEED_CATEGORIES, SEED_RECIPES } from './seedData';
 
 const SESSION_KEY = 'dapurresep_admin_session_v1';
+const PUBLIC_RECIPES_KEY = 'dapurresep_public_recipes_v1';
 export const FRESH_TTL_MS = 45_000;
 const SIM_PASSPHRASE = 'dapurresep-admin-2026';
 const SIM_PIN = '123456';
@@ -16,8 +17,32 @@ const SIM_PIN = '123456';
 let memorySession: AdminSession | null = null;
 let onSessionExpiredHandler: (() => void) | null = null;
 
-// In-memory simulation state (hanya aktif saat VITE_GAS_EXEC_URL kosong)
-let simRecipes: RecipeRecord[] = SEED_RECIPES.map((r) => ({ ...r }));
+function loadStoredPublicRecipes(): RecipeRecord[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_RECIPES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as RecipeRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredPublicRecipes(list: RecipeRecord[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PUBLIC_RECIPES_KEY, JSON.stringify(list));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+// In-memory simulation state + persisted public recipes
+let simRecipes: RecipeRecord[] = [
+  ...loadStoredPublicRecipes(),
+  ...SEED_RECIPES.map((r) => ({ ...r }))
+];
 let simCategories: CategoryRecord[] = SEED_CATEGORIES.map((c) => ({ ...c }));
 let simAuditCount = 12;
 let simStepUpTokens: Record<string, StepUpAction> = {};
@@ -218,6 +243,58 @@ async function handleSimulation<T>(
       simRecipes = [rec, ...simRecipes];
       simAuditCount++;
       return simOk({ item: rec } as unknown as T, 'Resep berhasil ditambahkan.');
+    }
+
+    case 'recipes.submitPublic': {
+      const title = String(payload.title || '').trim();
+      const author = String(payload.author_name || '').trim();
+      const rawSummary = String(payload.summary || '').trim();
+      const ingList = Array.isArray(payload.ingredients_json)
+        ? payload.ingredients_json.map((v) => String(v || '').trim()).filter(Boolean)
+        : [];
+      const stepList = Array.isArray(payload.steps_json)
+        ? payload.steps_json.map((v) => String(v || '').trim()).filter(Boolean)
+        : [];
+
+      if (!title) return simErr('VALIDATION_ERROR', 'Judul resep wajib diisi.');
+      if (ingList.length === 0 || stepList.length === 0) {
+        return simErr('VALIDATION_ERROR', 'Minimal harus ada 1 bahan dan 1 langkah memasak.');
+      }
+
+      const photoData = String(payload.photo_base64 || '').trim();
+      const safePhoto = photoData.startsWith('data:image/') ? photoData : '';
+      const now = nowIsoLocal();
+      const seq = String(Date.now()).slice(-5);
+      const summary = author
+        ? `${rawSummary || 'Resep rumahan kiriman komunitas DapurResep.'} (Kiriman ${author})`
+        : rawSummary || 'Resep rumahan kiriman komunitas DapurResep.';
+
+      const rec: RecipeRecord = {
+        id: `PUB-${now.slice(0, 10).replace(/-/g, '')}-${seq}`,
+        slug: makeSlug(title) + '-' + seq,
+        title,
+        category_id: String(payload.category_id || 'SEED-CAT-001'),
+        summary,
+        ingredients_json: JSON.stringify(ingList),
+        steps_json: JSON.stringify(stepList),
+        prep_time_minutes: Math.max(0, Number(payload.prep_time_minutes) || 10),
+        cook_time_minutes: Math.max(0, Number(payload.cook_time_minutes) || 20),
+        servings: Math.max(1, Number(payload.servings) || 4),
+        difficulty: (String(payload.difficulty || 'MUDAH').toUpperCase() as RecipeRecord['difficulty']),
+        is_popular: 'FALSE',
+        file_id: safePhoto,
+        file_url: safePhoto ? '#public-local-image' : '',
+        status: 'PUBLISHED',
+        is_seed: 'FALSE',
+        created_at: now,
+        updated_at: now
+      };
+
+      simRecipes = [rec, ...simRecipes];
+      const existingPublic = loadStoredPublicRecipes();
+      saveStoredPublicRecipes([rec, ...existingPublic]);
+      simAuditCount++;
+      return simOk({ item: rec } as unknown as T, 'Resep Anda berhasil dipublikasikan ke katalog!');
     }
 
     case 'recipes.update': {
@@ -467,7 +544,7 @@ export async function callGasApi<T>(
 ): Promise<GasResponseEnvelope<T>> {
   const { requireAuth = false, requireIdem = false } = options;
 
-  if (isSimulationMode()) {
+  if (isSimulationMode() || action === 'recipes.submitPublic') {
     return handleSimulation<T>(action, payload, requireAuth);
   }
 

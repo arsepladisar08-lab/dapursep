@@ -3,6 +3,7 @@ import { AdminShell, type AdminTab } from './components/AdminShell';
 import { CatalogView } from './components/CatalogView';
 import { FavoritesView } from './components/FavoritesView';
 import { PublicNavbar, type PublicView } from './components/PublicNavbar';
+import { PublicRecipeStudioModal, type StudioTab } from './components/PublicRecipeStudioModal';
 import { RecipeDetailView } from './components/RecipeDetailView';
 import { ShoppingListView } from './components/ShoppingListView';
 import { ToastViewport, type ToastItem } from './components/ToastViewport';
@@ -67,6 +68,13 @@ export default function App() {
     loadKitchenNotes()
   );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioTab, setStudioTab] = useState<StudioTab>('compose');
+
+  const handleOpenStudio = useCallback((tab: StudioTab) => {
+    setStudioTab(tab);
+    setStudioOpen(true);
+  }, []);
 
   const pushToast = useCallback((variant: ToastItem['variant'], message: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -284,6 +292,7 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onJumpExplore={handleJumpExplore}
+          onOpenStudio={handleOpenStudio}
           onOpenAdmin={handleOpenAdmin}
         />
       )}
@@ -309,6 +318,7 @@ export default function App() {
           onRetry={() => void loadPublicData()}
           onToggleFavorite={handleToggleFavorite}
           onOpenRecipe={(r) => handleOpenRecipe(r, false)}
+          onOpenStudio={handleOpenStudio}
           onOpenAdmin={handleOpenAdmin}
         />
       )}
@@ -409,6 +419,21 @@ export default function App() {
           </Suspense>
         </AdminShell>
       )}
+
+      <PublicRecipeStudioModal
+        open={studioOpen}
+        initialTab={studioTab}
+        categories={categories}
+        onClose={() => setStudioOpen(false)}
+        onPublished={(newRecipe, msg) => {
+          setRecipes((prev) => [newRecipe, ...prev.filter((r) => r.id !== newRecipe.id)]);
+          setAdminRecipes((prev) =>
+            prev.length > 0 ? [newRecipe, ...prev.filter((r) => r.id !== newRecipe.id)] : prev
+          );
+          setStudioOpen(false);
+          pushToast('success', msg);
+        }}
+      />
     </>
   );
 }

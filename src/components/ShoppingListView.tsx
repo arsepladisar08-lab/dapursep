@@ -12,6 +12,14 @@ import {
   formatShoppingListForWhatsApp
 } from '../lib/kitchenUtils';
 import type { ShoppingAisle, ShoppingItem } from '../types/contract';
+import {
+  CountUpNumber,
+  LetterWaveText,
+  MarkerHighlight,
+  MaskedSlideUpText,
+  RiseSquiggle,
+  StaggerReveal
+} from './MotionEffects';
 
 interface ShoppingListViewProps {
   items: ShoppingItem[];
@@ -80,11 +88,13 @@ export function ShoppingListView({
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Katalog
           </button>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#132A24]">
-            Daftar Belanja Dapur
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#132A24]">
+            <MaskedSlideUpText>
+              <RiseSquiggle strokeColor="#0F766E">Daftar Belanja Dapur</RiseSquiggle>
+            </MaskedSlideUpText>
           </h1>
-          <p className="mt-1 text-sm text-[#526A63]">
-            Otomatis dikelompokkan per lorong pasar &amp; siap disalin rapi ke WhatsApp.
+          <p className="mt-1.5 text-sm text-[#526A63]">
+            <LetterWaveText text="Otomatis dikelompokkan per lorong pasar" /> &amp; siap disalin rapi ke WhatsApp.
           </p>
         </div>
 
@@ -154,7 +164,8 @@ export function ShoppingListView({
           {/* Summary Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#526A63]">
             <span className="tabular-nums">
-              {pendingCount} belum dibeli • {checkedCount} sudah dibeli
+              <CountUpNumber value={pendingCount} /> belum dibeli •{' '}
+              <CountUpNumber value={checkedCount} /> sudah dibeli
             </span>
             <div className="flex items-center gap-2">
               {checkedCount > 0 && (
@@ -200,20 +211,20 @@ export function ShoppingListView({
 
           {/* Grouped Aisles */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {AISLE_ORDER.map((aisle) => {
+            {AISLE_ORDER.map((aisle, idx) => {
               const group = items.filter((i) => i.aisle === aisle);
               if (group.length === 0) return null;
               return (
-                <section
-                  key={aisle}
-                  className="rounded-2xl border border-[#E4DDD0] bg-white p-5 shadow-sm"
-                >
-                  <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-2.5">
-                    <h2 className="text-sm font-extrabold text-[#132A24]">{aisle}</h2>
-                    <span className="rounded-full bg-[#F3EFE6] px-2.5 py-0.5 text-xs font-bold text-[#526A63] tabular-nums">
-                      {group.filter((g) => !g.checked).length}/{group.length}
-                    </span>
-                  </div>
+                <StaggerReveal key={aisle} index={idx}>
+                  <section className="h-full rounded-2xl border border-[#E4DDD0] bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-2.5">
+                      <h2 className="text-sm font-extrabold text-[#132A24]">
+                        <MarkerHighlight tone="emerald">{aisle}</MarkerHighlight>
+                      </h2>
+                      <span className="rounded-full bg-[#F3EFE6] px-2.5 py-0.5 text-xs font-bold text-[#526A63] tabular-nums">
+                        {group.filter((g) => !g.checked).length}/{group.length}
+                      </span>
+                    </div>
                   <ul className="mt-2 divide-y divide-[#E4DDD0]/60">
                     {group.map((item) => (
                       <li key={item.id} className="flex items-center justify-between gap-2 py-2">
@@ -273,7 +284,8 @@ export function ShoppingListView({
                       </li>
                     ))}
                   </ul>
-                </section>
+                  </section>
+                </StaggerReveal>
               );
             })}
           </div>

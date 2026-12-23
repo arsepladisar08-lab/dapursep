@@ -1,5 +1,6 @@
-import { Heart, Home, Search, ShieldCheck, ShoppingBasket, X } from 'lucide-react';
+import { Heart, Home, PlusCircle, Search, ShieldCheck, ShoppingBasket, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import type { StudioTab } from './PublicRecipeStudioModal';
 
 export type PublicView = 'catalog' | 'detail' | 'favorites' | 'shopping';
 
@@ -11,6 +12,7 @@ interface PublicNavbarProps {
   onSearchChange: (q: string) => void;
   onNavigate: (view: PublicView) => void;
   onJumpExplore: () => void;
+  onOpenStudio: (tab: StudioTab) => void;
   onOpenAdmin: () => void;
 }
 
@@ -22,6 +24,7 @@ export function PublicNavbar({
   onSearchChange,
   onNavigate,
   onJumpExplore,
+  onOpenStudio,
   onOpenAdmin
 }: PublicNavbarProps) {
   return (
@@ -105,6 +108,14 @@ export function PublicNavbar({
                   {shoppingCount}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenStudio('compose')}
+              className="tactile-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-[#0F766E] whitespace-nowrap shrink-0 transition-colors hover:bg-[#0F766E]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            >
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Kirim Resep</span>
             </button>
           </nav>
 
@@ -219,8 +230,17 @@ export function PublicNavbar({
 
         <button
           type="button"
+          onClick={() => onOpenStudio('compose')}
+          className="tactile-btn flex min-h-[44px] min-w-[58px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold text-[#0F766E]"
+        >
+          <PlusCircle className="h-5 w-5" aria-hidden="true" />
+          <span>Kirim</span>
+        </button>
+
+        <button
+          type="button"
           onClick={onOpenAdmin}
-          className="tactile-btn flex min-h-[44px] min-w-[68px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold text-[#526A63]"
+          className="tactile-btn flex min-h-[44px] min-w-[58px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold text-[#526A63]"
         >
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           <span>Admin</span>

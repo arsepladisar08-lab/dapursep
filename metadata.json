@@ -1,0 +1,8 @@
+{
+  "name": "DapurResep",
+  "description": "Katalog resep masakan Nusantara dengan pengatur skala porsi otomatis, mode masak fokus, kontribusi resep publik, Smart AI Scan, dan studio visual kuliner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

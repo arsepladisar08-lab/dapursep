@@ -33,6 +33,15 @@ import {
   type RecipeRecord
 } from '../types/contract';
 import { CookingModeModal } from './CookingModeModal';
+import {
+  CountUpNumber,
+  LetterWaveText,
+  MarkerHighlight,
+  MaskedSlideUpText,
+  RiseSquiggle,
+  StaggerReveal,
+  TypewriterText
+} from './MotionEffects';
 import { RecipeImage } from './RecipeImage';
 
 interface RecipeDetailViewProps {
@@ -233,7 +242,7 @@ export function RecipeDetailView({
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 text-[#0F766E]">
                 <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
-                {categoryName}
+                <LetterWaveText text={categoryName} />
               </span>
               {recipe.is_popular === 'TRUE' && (
                 <>
@@ -256,32 +265,32 @@ export function RecipeDetailView({
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#132A24] leading-[1.15]">
-              {recipe.title}
+              <MaskedSlideUpText>{recipe.title}</MaskedSlideUpText>
             </h1>
 
             <p className="text-[15px] text-[#3D544E] leading-relaxed">{recipe.summary}</p>
 
             {/* 4-Card Metadata Strip + Interactive Portion Scaler */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              <div className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
+              <StaggerReveal index={0} className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#526A63]">
                   <Timer className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
                   Persiapan
                 </p>
                 <p className="mt-1 text-base font-extrabold text-[#132A24] tabular-nums">
-                  {recipe.prep_time_minutes} mnt
+                  <CountUpNumber value={recipe.prep_time_minutes} suffix=" mnt" />
                 </p>
-              </div>
-              <div className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
+              </StaggerReveal>
+              <StaggerReveal index={1} className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#526A63]">
                   <Clock className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
                   Memasak
                 </p>
                 <p className="mt-1 text-base font-extrabold text-[#132A24] tabular-nums">
-                  {recipe.cook_time_minutes} mnt
+                  <CountUpNumber value={recipe.cook_time_minutes} suffix=" mnt" />
                 </p>
-              </div>
-              <div className="rounded-2xl border border-[#0F766E]/40 bg-[#F0FDFA]/60 p-3 shadow-sm">
+              </StaggerReveal>
+              <StaggerReveal index={2} className="rounded-2xl border border-[#0F766E]/40 bg-[#F0FDFA]/60 p-3 shadow-sm">
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   Skala Porsi
@@ -312,8 +321,8 @@ export function RecipeDetailView({
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
-              </div>
-              <div className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
+              </StaggerReveal>
+              <StaggerReveal index={3} className="rounded-2xl border border-[#E4DDD0] bg-white p-3.5 shadow-sm">
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#526A63]">
                   <Flame className="h-3.5 w-3.5 text-[#92400E]" aria-hidden="true" />
                   Kesulitan
@@ -323,7 +332,7 @@ export function RecipeDetailView({
                     {formatDifficultyLabel(recipe.difficulty)}
                   </span>
                 </p>
-              </div>
+              </StaggerReveal>
             </div>
           </div>
 
@@ -364,7 +373,7 @@ export function RecipeDetailView({
               <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-3">
                 <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#132A24]">
                   <ListChecks className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
-                  Bahan-Bahan
+                  <MarkerHighlight tone="amber">Bahan-Bahan</MarkerHighlight>
                 </h2>
                 <span
                   key={`ready-${allIngredientsReady ? 'all' : checkedIndices.length}`}
@@ -460,10 +469,20 @@ export function RecipeDetailView({
           <div className="lg:col-span-8 space-y-6">
             <div className="rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DDD0] pb-4">
-                <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#132A24]">
-                  <ChefHat className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
-                  Langkah Memasak
-                </h2>
+                <div>
+                  <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#132A24]">
+                    <ChefHat className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                    <RiseSquiggle strokeColor="#0F766E">Langkah Memasak</RiseSquiggle>
+                  </h2>
+                  <p className="mt-1 text-xs font-medium text-[#526A63] min-h-[18px]">
+                    <TypewriterText
+                      phrases={[
+                        'Aktifkan Mode Fokus agar layar tetap menyala saat memasak',
+                        'Klik tombol timer di tiap langkah untuk pengingat otomatis'
+                      ]}
+                    />
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -481,29 +500,32 @@ export function RecipeDetailView({
                 {steps.map((step, idx) => {
                   const mins = extractStepMinutes(step, stepTimers[idx]);
                   return (
-                    <li
-                      key={idx}
-                      className="flex gap-4 rounded-xl border border-[#E4DDD0]/70 bg-[#FDFBF7] p-4 transition-colors hover:border-[#D6CCBC]"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-sm font-extrabold text-white tabular-nums">
-                        {idx + 1}
-                      </span>
-                      <div className="flex-1 space-y-2">
-                        <p className="text-[15px] leading-relaxed text-[#132A24]">{step}</p>
-                        {mins > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCookingInitialStep(idx);
-                              setCookingModeOpen(true);
-                            }}
-                            className="tactile-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#0F766E]/30 bg-white px-3 text-xs font-bold text-[#0F766E] hover:bg-[#0F766E] hover:text-white"
-                          >
-                            <Timer className="h-3.5 w-3.5" aria-hidden="true" />
-                            Mulai Timer {mins} Menit
-                          </button>
-                        )}
-                      </div>
+                    <li key={idx}>
+                      <StaggerReveal
+                        index={idx % 6}
+                        staggerMs={55}
+                        className="flex gap-4 rounded-xl border border-[#E4DDD0]/70 bg-[#FDFBF7] p-4 transition-colors hover:border-[#D6CCBC]"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-sm font-extrabold text-white tabular-nums">
+                          {idx + 1}
+                        </span>
+                        <div className="flex-1 space-y-2">
+                          <p className="text-[15px] leading-relaxed text-[#132A24]">{step}</p>
+                          {mins > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCookingInitialStep(idx);
+                                setCookingModeOpen(true);
+                              }}
+                              className="tactile-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#0F766E]/30 bg-white px-3 text-xs font-bold text-[#0F766E] hover:bg-[#0F766E] hover:text-white"
+                            >
+                              <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+                              Mulai Timer {mins} Menit
+                            </button>
+                          )}
+                        </div>
+                      </StaggerReveal>
                     </li>
                   );
                 })}
@@ -511,17 +533,18 @@ export function RecipeDetailView({
             </div>
 
             {/* Kartu Catatan Dapur Pribadiku */}
-            <section className="rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-sm space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DDD0] pb-3">
-                <div>
-                  <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#132A24]">
-                    <BookOpen className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
-                    Catatan Dapur Pribadiku
-                  </h2>
-                  <p className="text-xs text-[#526A63]">
-                    Tersimpan otomatis di perangkatmu. Catat selera pedas, manis, atau modifikasi keluargamu.
-                  </p>
-                </div>
+            <StaggerReveal index={1}>
+              <section className="rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DDD0] pb-3">
+                  <div>
+                    <h2 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#132A24]">
+                      <BookOpen className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                      <MarkerHighlight tone="emerald">Catatan Dapur Pribadiku</MarkerHighlight>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#526A63]">
+                      Tersimpan otomatis di perangkatmu. Catat selera pedas, manis, atau modifikasi keluargamu.
+                    </p>
+                  </div>
                 {noteSavedFlash && (
                   <span className="animate-badge-bounce inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -608,7 +631,8 @@ export function RecipeDetailView({
                   </button>
                 </div>
               </div>
-            </section>
+              </section>
+            </StaggerReveal>
           </div>
         </section>
       </div>

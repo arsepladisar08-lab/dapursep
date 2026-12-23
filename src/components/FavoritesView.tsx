@@ -6,6 +6,13 @@ import {
   type RecipeRecord
 } from '../types/contract';
 import { BrandLogo } from './BrandLogo';
+import {
+  CountUpNumber,
+  LetterWaveText,
+  MarkerHighlight,
+  MaskedSlideUpText,
+  StaggerReveal
+} from './MotionEffects';
 import { RecipeImage } from './RecipeImage';
 
 interface FavoritesViewProps {
@@ -42,10 +49,12 @@ export function FavoritesView({
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] tabular-nums">
             <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            {savedRecipes.length} Resep Tersimpan
+            <CountUpNumber value={savedRecipes.length} /> <LetterWaveText text="Resep Tersimpan" />
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#132A24]">
-            Resep Favorit Saya
+            <MaskedSlideUpText>
+              Resep <MarkerHighlight tone="amber">Favorit Saya</MarkerHighlight>
+            </MaskedSlideUpText>
           </h1>
           <p className="mt-1 text-sm text-[#3D544E]">
             Tersimpan otomatis di perangkat ini tanpa perlu login.
@@ -98,11 +107,9 @@ export function FavoritesView({
         </section>
       ) : (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((rec) => (
-            <article
-              key={rec.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#E4DDD0] bg-white shadow-sm"
-            >
+          {filtered.map((rec, idx) => (
+            <StaggerReveal key={rec.id} index={idx % 6} staggerMs={60} className="flex">
+              <article className="flex w-full flex-col overflow-hidden rounded-2xl border border-[#E4DDD0] bg-white shadow-sm">
               <div className="relative aspect-[4/3] bg-[#F3EFE6]">
                 <RecipeImage
                   fileId={rec.file_id}
@@ -166,7 +173,8 @@ export function FavoritesView({
                   </div>
                 </div>
               </div>
-            </article>
+              </article>
+            </StaggerReveal>
           ))}
         </section>
       )}

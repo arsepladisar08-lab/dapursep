@@ -4,11 +4,14 @@ import {
   Clock,
   Filter,
   Heart,
+  PlusCircle,
   RefreshCw,
   RotateCcw,
+  ScanLine,
   Search,
   SearchX,
   Users,
+  Wand2,
   X
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -25,6 +28,16 @@ import {
   CookingPaceIllustration,
   SpiceLeafMark
 } from './CulinaryIcons';
+import {
+  CountUpNumber,
+  LetterWaveText,
+  MarkerHighlight,
+  MaskedSlideUpText,
+  RiseSquiggle,
+  StaggerReveal,
+  TypewriterText
+} from './MotionEffects';
+import type { StudioTab } from './PublicRecipeStudioModal';
 import { RecipeImage } from './RecipeImage';
 
 interface CatalogViewProps {
@@ -43,6 +56,7 @@ interface CatalogViewProps {
   onRetry: () => void;
   onToggleFavorite: (recipeId: string) => void;
   onOpenRecipe: (recipe: RecipeRecord) => void;
+  onOpenStudio: (tab: StudioTab) => void;
   onOpenAdmin: () => void;
 }
 
@@ -171,6 +185,7 @@ export function CatalogView({
   onRetry,
   onToggleFavorite,
   onOpenRecipe,
+  onOpenStudio,
   onOpenAdmin
 }: CatalogViewProps) {
   const [paceFilter, setPaceFilter] = useState<PaceFilter>('');
@@ -260,25 +275,39 @@ export function CatalogView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Column: Typography, Search, Ingredient Quick Filters */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+            <p className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0F766E]">
               <SpiceLeafMark className="h-4 w-4 shrink-0" />
-              <span>Katalog Masakan Nusantara</span>
+              <LetterWaveText text="Katalog Masakan Nusantara" />
               {!loading && recipes.length > 0 && (
                 <>
                   <span aria-hidden="true" className="text-[#CFC4B2]">·</span>
                   <span className="text-[#526A63] tabular-nums">
-                    {recipes.length} resep · {categories.length} kategori
+                    <CountUpNumber value={recipes.length} /> resep ·{' '}
+                    <CountUpNumber value={categories.length} /> kategori
                   </span>
                 </>
               )}
             </p>
 
-            <h1 className="mt-3 font-display text-[2.15rem] sm:text-5xl font-semibold tracking-tight text-[#132A24] leading-[1.1]">
-              Mau masak apa hari ini?
+            <h1 className="mt-3 font-display text-[2.15rem] sm:text-5xl font-semibold tracking-tight text-[#132A24] leading-[1.12]">
+              <MaskedSlideUpText>Mau masak apa</MaskedSlideUpText>{' '}
+              <MaskedSlideUpText delayMs={110}>
+                <MarkerHighlight tone="amber">hari ini?</MarkerHighlight>
+              </MaskedSlideUpText>
             </h1>
 
             <p className="mt-3.5 max-w-xl text-[15px] sm:text-base text-[#3D544E] leading-relaxed">
               Temukan resep rumahan autentik dari bahan yang tersedia di dapur, sesuaikan porsi otomatis, dan ikuti panduan langkah demi langkah tanpa ribet.
+            </p>
+
+            <p className="mt-2.5 text-xs sm:text-sm font-semibold text-[#0F766E] min-h-[22px]">
+              <TypewriterText
+                phrases={[
+                  'Pindai catatan tulisan tangan jadi resep rapi',
+                  'Atur takaran porsi otomatis untuk keluarga',
+                  'Buat aset visual kuliner dalam sekali klik'
+                ]}
+              />
             </p>
 
             <form onSubmit={handleHeroSearchSubmit} className="mt-6 max-w-xl">
@@ -416,6 +445,74 @@ export function CatalogView({
         </div>
       </section>
 
+      {/* 1B. Studio Kontribusi Publik & AI DapurResep */}
+      <section aria-labelledby="studio-strip-heading">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <StaggerReveal index={0}>
+            <button
+              type="button"
+              onClick={() => onOpenStudio('compose')}
+              className="tactile-btn group flex h-full w-full items-start gap-4 rounded-2xl border border-[#E4DDD0] bg-white p-5 text-left transition-all hover:border-[#0F766E]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F766E]/10 text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
+                <PlusCircle className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span
+                  id="studio-strip-heading"
+                  className="block font-display text-[17px] font-semibold text-[#132A24] group-hover:text-[#0F766E]"
+                >
+                  Kirim Resep Publik
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-[#526A63]">
+                  Bagikan resep rumahan andalan langsung ke katalog tanpa perlu login admin.
+                </span>
+              </span>
+            </button>
+          </StaggerReveal>
+
+          <StaggerReveal index={1}>
+            <button
+              type="button"
+              onClick={() => onOpenStudio('scan')}
+              className="tactile-btn group flex h-full w-full items-start gap-4 rounded-2xl border border-[#E4DDD0] bg-white p-5 text-left transition-all hover:border-[#0F766E]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] group-hover:bg-[#92400E] group-hover:text-white transition-colors">
+                <ScanLine className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[17px] font-semibold text-[#132A24] group-hover:text-[#0F766E]">
+                  Smart AI Scan Resep
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-[#526A63]">
+                  Salin resep otomatis dari foto tulisan tangan, buku masakan, atau screenshot.
+                </span>
+              </span>
+            </button>
+          </StaggerReveal>
+
+          <StaggerReveal index={2}>
+            <button
+              type="button"
+              onClick={() => onOpenStudio('visual')}
+              className="tactile-btn group flex h-full w-full items-start gap-4 rounded-2xl border border-[#E4DDD0] bg-white p-5 text-left transition-all hover:border-[#0F766E]/55 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#CCFBF1] text-[#0F766E] group-hover:bg-[#132A24] group-hover:text-white transition-colors">
+                <Wand2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[17px] font-semibold text-[#132A24] group-hover:text-[#0F766E]">
+                  Studio Visual Kuliner
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-[#526A63]">
+                  Buat aset visual sajian kuliner (Gemini API free tier) untuk foto kartu resep.
+                </span>
+              </span>
+            </button>
+          </StaggerReveal>
+        </div>
+      </section>
+
       {/* 2. Kategori Masakan (6-Column Visual Gallery with Custom Culinary Icons) */}
       <section id="kategori-section" aria-labelledby="categories-heading">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
@@ -424,9 +521,9 @@ export function CatalogView({
               id="categories-heading"
               className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#132A24]"
             >
-              Kategori Masakan
+              <RiseSquiggle strokeColor="#0F766E">Kategori Masakan</RiseSquiggle>
             </h2>
-            <p className="mt-0.5 text-sm text-[#526A63]">
+            <p className="mt-1 text-sm text-[#526A63]">
               Jelajahi koleksi Nusantara berdasarkan jenis sajian dan waktu makan.
             </p>
           </div>
@@ -442,51 +539,52 @@ export function CatalogView({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          {categories.map((cat) => {
+          {categories.map((cat, idx) => {
             const isActive = selectedCategoryId === cat.id;
             const count = recipeCountByCategory.get(cat.id) || 0;
             const sample = firstRecipeByCategory.get(cat.id);
             const thumbSlug =
               sample?.slug || CATEGORY_PLACEHOLDER_SLUGS[cat.slug] || 'rendang-daging-sapi-minang';
             return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleCategoryCardClick(cat.id)}
-                aria-pressed={isActive}
-                className={`tactile-btn group relative overflow-hidden rounded-2xl border-2 text-left aspect-[4/5] sm:aspect-[4/4] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
-                  isActive
-                    ? 'border-[#0F766E] ring-4 ring-[#0F766E]/20 shadow-md'
-                    : 'border-transparent hover:border-[#0F766E]/45 shadow-sm'
-                }`}
-              >
-                <RecipeImage
-                  fileId={sample?.file_id || ''}
-                  slug={thumbSlug}
-                  alt={cat.name}
-                  width={480}
-                  height={480}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div
-                  className={`absolute inset-0 transition-opacity ${
+              <StaggerReveal key={cat.id} index={idx} staggerMs={55}>
+                <button
+                  type="button"
+                  onClick={() => handleCategoryCardClick(cat.id)}
+                  aria-pressed={isActive}
+                  className={`tactile-btn group relative w-full overflow-hidden rounded-2xl border-2 text-left aspect-[4/5] sm:aspect-[4/4] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
                     isActive
-                      ? 'bg-gradient-to-t from-[#0B4F49]/95 via-[#0F766E]/45 to-[#0B1B17]/15'
-                      : 'bg-gradient-to-t from-[#0D1F1A]/90 via-[#0D1F1A]/25 to-transparent'
+                      ? 'border-[#0F766E] ring-4 ring-[#0F766E]/20 shadow-md'
+                      : 'border-transparent hover:border-[#0F766E]/45 shadow-sm'
                   }`}
-                />
-                <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white/92 text-[#0F766E] shadow-sm">
-                  <CategoryCulinaryIcon slug={cat.slug} className="h-5 w-5" />
-                </span>
-                <div className="absolute bottom-3 left-3 right-3">
-                  <p className="font-display text-[15px] font-semibold text-white leading-snug">
-                    {cat.name}
-                  </p>
-                  <p className="mt-0.5 text-xs font-medium text-white/85 tabular-nums">
-                    {count} resep
-                  </p>
-                </div>
-              </button>
+                >
+                  <RecipeImage
+                    fileId={sample?.file_id || ''}
+                    slug={thumbSlug}
+                    alt={cat.name}
+                    width={480}
+                    height={480}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div
+                    className={`absolute inset-0 transition-opacity ${
+                      isActive
+                        ? 'bg-gradient-to-t from-[#0B4F49]/95 via-[#0F766E]/45 to-[#0B1B17]/15'
+                        : 'bg-gradient-to-t from-[#0D1F1A]/90 via-[#0D1F1A]/25 to-transparent'
+                    }`}
+                  />
+                  <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white/92 text-[#0F766E] shadow-sm">
+                    <CategoryCulinaryIcon slug={cat.slug} className="h-5 w-5" />
+                  </span>
+                  <div className="absolute bottom-3 left-3 right-3">
+                    <p className="font-display text-[15px] font-semibold text-white leading-snug">
+                      {cat.name}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-white/85 tabular-nums">
+                      <CountUpNumber value={count} /> resep
+                    </p>
+                  </div>
+                </button>
+              </StaggerReveal>
             );
           })}
         </div>
@@ -501,7 +599,7 @@ export function CatalogView({
                 id="pace-heading"
                 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#132A24]"
               >
-                Masak Sesuai Ritme Hari Ini
+                Masak Sesuai <MarkerHighlight tone="emerald">Ritme Hari Ini</MarkerHighlight>
               </h2>
               <p className="mt-0.5 text-sm text-[#526A63]">
                 Pilih durasi atau gaya masak untuk langsung menyaring katalog.
@@ -540,33 +638,34 @@ export function CatalogView({
                   count: slowCount
                 }
               ] as const
-            ).map((card) => {
+            ).map((card, idx) => {
               const active = paceFilter === card.id;
               return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => handlePaceClick(card.id)}
-                  aria-pressed={active}
-                  className={`tactile-btn group flex items-start gap-4 rounded-2xl border p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
-                    active
-                      ? 'border-[#0F766E] bg-[#0F766E]/6 shadow-sm'
-                      : 'border-[#E4DDD0] bg-white hover:border-[#0F766E]/45 hover:shadow-sm'
-                  }`}
-                >
-                  <CookingPaceIllustration variant={card.id} className="h-11 w-11 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="font-display text-[17px] font-semibold text-[#132A24] group-hover:text-[#0F766E]">
-                        {card.title}
-                      </h3>
-                      <span className="shrink-0 text-xs font-bold text-[#0F766E] tabular-nums">
-                        {card.count} resep
-                      </span>
+                <StaggerReveal key={card.id} index={idx}>
+                  <button
+                    type="button"
+                    onClick={() => handlePaceClick(card.id)}
+                    aria-pressed={active}
+                    className={`tactile-btn group flex h-full w-full items-start gap-4 rounded-2xl border p-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                      active
+                        ? 'border-[#0F766E] bg-[#0F766E]/6 shadow-sm'
+                        : 'border-[#E4DDD0] bg-white hover:border-[#0F766E]/45 hover:shadow-sm'
+                    }`}
+                  >
+                    <CookingPaceIllustration variant={card.id} className="h-11 w-11 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-display text-[17px] font-semibold text-[#132A24] group-hover:text-[#0F766E]">
+                          {card.title}
+                        </h3>
+                        <span className="shrink-0 text-xs font-bold text-[#0F766E] tabular-nums">
+                          <CountUpNumber value={card.count} /> resep
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[#526A63]">{card.desc}</p>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#526A63]">{card.desc}</p>
-                  </div>
-                </button>
+                  </button>
+                </StaggerReveal>
               );
             })}
           </div>
@@ -582,9 +681,9 @@ export function CatalogView({
                 id="popular-heading"
                 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#132A24]"
               >
-                Paling Banyak Dimasak
+                <RiseSquiggle strokeColor="#D97706">Paling Banyak Dimasak</RiseSquiggle>
               </h2>
-              <p className="mt-0.5 text-sm text-[#526A63]">
+              <p className="mt-1 text-sm text-[#526A63]">
                 Hidangan andalan dengan takaran bumbu teruji untuk dapur rumahan.
               </p>
             </div>
@@ -600,7 +699,8 @@ export function CatalogView({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* Large Dark-Forest Editorial Lead Card */}
-            <article className="lg:col-span-7 group relative flex flex-col justify-end overflow-hidden rounded-3xl border border-[#1E3F37] bg-[#132A24] min-h-[340px] sm:min-h-[390px]">
+            <StaggerReveal index={0} className="lg:col-span-7 flex">
+              <article className="group relative flex w-full flex-col justify-end overflow-hidden rounded-3xl border border-[#1E3F37] bg-[#132A24] min-h-[340px] sm:min-h-[390px]">
               <RecipeImage
                 fileId={featuredLead.file_id}
                 slug={featuredLead.slug}
@@ -656,17 +756,16 @@ export function CatalogView({
                   </button>
                 </div>
               </div>
-            </article>
+              </article>
+            </StaggerReveal>
 
             {/* Stacked 2 Horizontal Companion Cards */}
             <div className="lg:col-span-5 flex flex-col gap-5">
-              {featuredSide.map((rec) => {
+              {featuredSide.map((rec, sideIdx) => {
                 const isFav = favoriteIds.includes(rec.id);
                 return (
-                  <article
-                    key={`side-${rec.id}`}
-                    className="group flex flex-1 flex-col sm:flex-row overflow-hidden rounded-2xl border border-[#E4DDD0] bg-white transition-all duration-200 hover:border-[#CFC4B2] hover:shadow-md"
-                  >
+                  <StaggerReveal key={`side-${rec.id}`} index={sideIdx + 1} className="flex flex-1">
+                    <article className="group flex flex-1 flex-col sm:flex-row overflow-hidden rounded-2xl border border-[#E4DDD0] bg-white transition-all duration-200 hover:border-[#CFC4B2] hover:shadow-md">
                     <button
                       type="button"
                       onClick={() => onOpenRecipe(rec)}
@@ -717,7 +816,8 @@ export function CatalogView({
                         </span>
                       </p>
                     </div>
-                  </article>
+                    </article>
+                  </StaggerReveal>
                 );
               })}
             </div>
@@ -737,7 +837,7 @@ export function CatalogView({
                 id="latest-heading"
                 className="font-display text-2xl font-semibold tracking-tight text-[#132A24]"
               >
-                Catatan Terbaru di Katalog
+                <LetterWaveText text="Catatan Terbaru di Katalog" />
               </h2>
               <p className="mt-0.5 text-sm text-[#526A63]">
                 Tiga resep terbaru yang siap dicoba di dapur minggu ini.
@@ -747,10 +847,11 @@ export function CatalogView({
 
           <ol className="divide-y divide-[#E4DDD0]/75">
             {latestRecipes.map((rec, idx) => (
-              <li
-                key={`latest-${rec.id}`}
-                className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
+              <li key={`latest-${rec.id}`} className="py-4 first:pt-0 last:pb-0">
+                <StaggerReveal
+                  index={idx}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
                 <div className="flex items-center gap-4 min-w-0">
                   <span
                     className="font-display text-2xl font-semibold text-[#0F766E]/45 tabular-nums w-8 shrink-0"
@@ -790,6 +891,7 @@ export function CatalogView({
                 >
                   Baca Resep
                 </button>
+                </StaggerReveal>
               </li>
             ))}
           </ol>
@@ -804,10 +906,10 @@ export function CatalogView({
               id="catalog-heading"
               className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#132A24]"
             >
-              Jelajahi Semua Resep
+              <MaskedSlideUpText>Jelajahi Semua Resep</MaskedSlideUpText>
             </h2>
             <p className="mt-0.5 text-sm text-[#526A63] tabular-nums">
-              Menampilkan {filteredRecipes.length} resep
+              Menampilkan <CountUpNumber value={filteredRecipes.length} /> resep
               {searchQuery.trim() ? ` untuk "${searchQuery.trim()}"` : ''}
             </p>
           </div>
@@ -930,15 +1032,16 @@ export function CatalogView({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredRecipes.map((rec) => (
-              <RecipeCard
-                key={rec.id}
-                recipe={rec}
-                categoryName={categoryNameById.get(rec.category_id) || 'Umum'}
-                isFavorite={favoriteIds.includes(rec.id)}
-                onToggleFavorite={onToggleFavorite}
-                onOpenRecipe={onOpenRecipe}
-              />
+            {filteredRecipes.map((rec, idx) => (
+              <StaggerReveal key={rec.id} index={idx % 6} staggerMs={60} className="flex">
+                <RecipeCard
+                  recipe={rec}
+                  categoryName={categoryNameById.get(rec.category_id) || 'Umum'}
+                  isFavorite={favoriteIds.includes(rec.id)}
+                  onToggleFavorite={onToggleFavorite}
+                  onOpenRecipe={onOpenRecipe}
+                />
+              </StaggerReveal>
             ))}
           </div>
         )}
