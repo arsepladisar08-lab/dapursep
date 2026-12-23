@@ -7,17 +7,29 @@ interface RecipeImageProps {
   slug: string;
   alt: string;
   width?: number;
+  height?: number;
+  priority?: boolean;
   className?: string;
 }
 
-export function RecipeImage({ fileId, slug, alt, width = 800, className = '' }: RecipeImageProps) {
+export function RecipeImage({
+  fileId,
+  slug,
+  alt,
+  width = 800,
+  height,
+  priority = false,
+  className = ''
+}: RecipeImageProps) {
   const { primary, fallback } = resolveRecipeImageSrc(fileId, slug, width);
   const [src, setSrc] = useState(primary);
   const [stage, setStage] = useState<0 | 1 | 2>(0);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setSrc(primary);
     setStage(0);
+    setLoaded(false);
   }, [primary]);
 
   const handleError = () => {
@@ -30,15 +42,26 @@ export function RecipeImage({ fileId, slug, alt, width = 800, className = '' }: 
     }
   };
 
+  const resolvedHeight = height ?? Math.round(width * 0.75);
+
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={handleError}
-      className={className}
-    />
+    <div className="relative h-full w-full overflow-hidden bg-[#F3EFE6]">
+      {!loaded && <div className="warm-shimmer absolute inset-0" aria-hidden="true" />}
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={resolvedHeight}
+        loading={priority ? 'eager' : 'lazy'}
+        {...(priority ? ({ fetchpriority: 'high' } as Record<string, string>) : {})}
+        decoding={priority ? 'sync' : 'async'}
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={handleError}
+        className={`${className} transition-opacity duration-300 ease-out ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
   );
 }

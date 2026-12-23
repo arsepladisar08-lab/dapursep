@@ -57,6 +57,9 @@ export interface RecipeRecord {
   is_seed: BoolFlag;
   created_at: string;
   updated_at: string;
+  /** v2 additive optional fields (kompatibel mundur dengan baris v1) */
+  kitchen_tips_json?: string;
+  step_timers_json?: string;
 }
 
 export interface CategoryRecord {
@@ -87,6 +90,14 @@ export interface DiagnosticsData {
   };
 }
 
+export interface MigrateV2Report {
+  schema_version: string;
+  backup_sheet: string;
+  added_sheets: string[];
+  added_columns: Array<{ sheet: string; columns: string[] }>;
+  skipped: string[];
+}
+
 export interface AdminSession {
   token: string;
   expires_at: string;
@@ -99,7 +110,33 @@ export type StepUpAction =
   | 'file.delete'
   | 'admin.purgeSeed';
 
-export function parseJsonStringList(raw: string): string[] {
+export type CookedStatus = 'BELUM' | 'BERHASIL' | 'REVISI';
+
+export interface KitchenNote {
+  recipe_id: string;
+  note: string;
+  cooked_status: CookedStatus;
+  family_rating: number;
+  preferred_servings?: number;
+  updated_at: string;
+}
+
+export type ShoppingAisle =
+  | 'Protein & Lauk'
+  | 'Sayur & Bumbu Basah'
+  | 'Bumbu Kering & Saus'
+  | 'Lainnya';
+
+export interface ShoppingItem {
+  id: string;
+  text: string;
+  aisle: ShoppingAisle;
+  recipe_id?: string;
+  recipe_title?: string;
+  checked: boolean;
+}
+
+export function parseJsonStringList(raw: string | undefined): string[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -113,6 +150,22 @@ export function parseJsonStringList(raw: string): string[] {
     .split('\n')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+export function parseStepTimers(raw: string | undefined): number[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.map((v) => {
+        const n = Number(v);
+        return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+      });
+    }
+  } catch {
+    // ignore invalid json
+  }
+  return [];
 }
 
 export function formatDifficultyLabel(diff: DifficultyLevel): string {

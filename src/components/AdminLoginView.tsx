@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { callGasApi, isSimulationMode, setSession } from '../lib/gasClient';
 import { isGasSuccess, type AdminSession } from '../types/contract';
+import { BrandLogo } from './BrandLogo';
 
 interface AdminLoginViewProps {
   onSuccess: () => void;
@@ -43,15 +44,10 @@ export function AdminLoginView({ onSuccess, onBackToCatalog }: AdminLoginViewPro
     <main className="min-h-screen flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-[24px] border border-[#E4DDD0] bg-white p-7 sm:p-8 shadow-sm">
         <div className="flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#F3EFE6] px-4 py-1.5 text-xs font-bold text-[#132A24]">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F766E] text-white">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            DapurResep • Panel Admin
-          </span>
+          <BrandLogo size="lg" subtitle="Panel Admin" />
         </div>
 
-        <h1 className="mt-5 text-center text-2xl font-extrabold tracking-tight text-[#132A24]">
+        <h1 className="mt-6 text-center font-display text-2xl font-semibold tracking-tight text-[#132A24]">
           Masuk ke Ruang Pengelola
         </h1>
         <p className="mt-2 text-center text-sm text-[#3D544E]">

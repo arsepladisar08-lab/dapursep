@@ -9,6 +9,7 @@ import type {
 import { SEED_CATEGORIES, SEED_RECIPES } from './seedData';
 
 const SESSION_KEY = 'dapurresep_admin_session_v1';
+export const FRESH_TTL_MS = 45_000;
 const SIM_PASSPHRASE = 'dapurresep-admin-2026';
 const SIM_PIN = '123456';
 
@@ -93,7 +94,7 @@ function simOk<T>(data: T, message: string): GasResponseEnvelope<T> {
     code: 'OK',
     message,
     data,
-    meta: { schemaVersion: '1.0.0', timestamp: nowIsoLocal() }
+    meta: { schemaVersion: '2.0.0', timestamp: nowIsoLocal() }
   };
 }
 
@@ -107,7 +108,7 @@ function simErr<T = never>(
     code,
     message,
     data: null,
-    meta: { schemaVersion: '1.0.0', timestamp: nowIsoLocal(), ...extraMeta }
+    meta: { schemaVersion: '2.0.0', timestamp: nowIsoLocal(), ...extraMeta }
   };
 }
 
@@ -438,6 +439,22 @@ async function handleSimulation<T>(
       );
     }
 
+    case 'admin.migrateV2': {
+      simAuditCount++;
+      return simOk(
+        {
+          schema_version: '2.0.0',
+          backup_sheet: 'RECIPES_backup_sim',
+          added_sheets: [],
+          added_columns: [
+            { sheet: 'RECIPES', columns: ['kitchen_tips_json', 'step_timers_json'] }
+          ],
+          skipped: ['CATEGORIES', 'AUDIT_LOGS']
+        } as unknown as T,
+        'Migrasi skema DapurResep v2 selesai dijalankan (Mode Simulasi).'
+      );
+    }
+
     default:
       return simErr('NOT_FOUND', `Action tidak dikenal: ${action}`);
   }
@@ -473,7 +490,7 @@ export async function callGasApi<T>(
     const timer = window.setTimeout(() => controller.abort(), 20000);
 
     try {
-      const res = await fetch(execUrl, {
+      let res = await fetch(execUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         redirect: 'follow',

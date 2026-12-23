@@ -40,7 +40,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
           <div
             key={t.id}
             role="status"
-            className={`flex items-start gap-3 rounded-xl border border-[#E4DDD0] border-l-4 ${accentClass} bg-white px-4 py-3 shadow-md`}
+            className={`animate-toast-enter flex items-start gap-3 rounded-xl border border-[#E4DDD0] border-l-4 ${accentClass} bg-white/95 backdrop-blur-md px-4 py-3 shadow-lg`}
           >
             <Icon className={`h-5 w-5 shrink-0 mt-0.5 ${iconColor}`} aria-hidden="true" />
             <p className="flex-1 text-sm font-medium text-[#132A24]">{t.message}</p>
@@ -48,7 +48,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="Tutup notifikasi"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#526A63] hover:bg-[#F3EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="tactile-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#526A63] hover:bg-[#F3EFE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

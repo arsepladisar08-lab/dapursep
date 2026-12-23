@@ -1,12 +1,12 @@
 import {
   BookOpen,
-  ChefHat,
   Database,
   FolderKanban,
   Home,
   LogOut
 } from 'lucide-react';
 import { isSimulationMode } from '../lib/gasClient';
+import { BrandLogo } from './BrandLogo';
 
 export type AdminTab = 'recipes' | 'categories' | 'system';
 
@@ -41,15 +41,9 @@ export function AdminShell({
           <button
             type="button"
             onClick={onBackToCatalog}
-            className="flex items-center gap-2.5 px-2 py-1.5 text-left rounded-xl hover:bg-[#F3EFE6]/60 w-full"
+            className="flex items-center px-2 py-1.5 text-left rounded-xl hover:bg-[#F3EFE6]/60 w-full"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0F766E] text-white">
-              <ChefHat className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-extrabold text-[#132A24] leading-tight">DapurResep</p>
-              <p className="text-xs font-semibold text-[#0F766E]">Panel Admin</p>
-            </div>
+            <BrandLogo size="md" subtitle="Panel Admin" />
           </button>
 
           <nav className="mt-6 space-y-1.5" aria-label="Menu Admin">
@@ -105,12 +99,7 @@ export function AdminShell({
       <div className="flex-1 min-w-0 flex flex-col pb-24 lg:pb-8">
         {/* Mobile Sticky Admin Topbar */}
         <header className="lg:hidden sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E4DDD0] bg-white/95 backdrop-blur-md px-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F766E] text-white">
-              <ChefHat className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-sm font-extrabold text-[#132A24]">DapurResep Admin</span>
-          </div>
+          <BrandLogo size="sm" subtitle="Panel Admin" />
           <button
             type="button"
             onClick={onLogout}

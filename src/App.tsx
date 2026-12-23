@@ -4,6 +4,7 @@ import { CatalogView } from './components/CatalogView';
 import { FavoritesView } from './components/FavoritesView';
 import { PublicNavbar, type PublicView } from './components/PublicNavbar';
 import { RecipeDetailView } from './components/RecipeDetailView';
+import { ShoppingListView } from './components/ShoppingListView';
 import { ToastViewport, type ToastItem } from './components/ToastViewport';
 import { loadFavoriteIds, saveFavoriteIds } from './lib/favoritesStorage';
 import {
@@ -13,10 +14,20 @@ import {
   registerSessionExpiredCallback
 } from './lib/gasClient';
 import {
+  classifyIngredientAisle,
+  loadKitchenNotes,
+  loadShoppingList,
+  saveKitchenNote,
+  saveShoppingList
+} from './lib/kitchenUtils';
+import {
   isGasSuccess,
   type CategoryRecord,
   type DifficultyLevel,
-  type RecipeRecord
+  type KitchenNote,
+  type RecipeRecord,
+  type ShoppingAisle,
+  type ShoppingItem
 } from './types/contract';
 
 // Code-splitting tab admin sekunder (deploy_target: cloudflare_prod)
@@ -51,6 +62,10 @@ export default function App() {
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | ''>('');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteIds());
+  const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>(() => loadShoppingList());
+  const [kitchenNotes, setKitchenNotes] = useState<Record<string, KitchenNote>>(() =>
+    loadKitchenNotes()
+  );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const pushToast = useCallback((variant: ToastItem['variant'], message: string) => {
@@ -125,6 +140,95 @@ export default function App() {
     });
   };
 
+  const handleAddToShoppingList = (
+    recipe: RecipeRecord,
+    scaledIngredients: string[],
+    targetServings: number
+  ) => {
+    setShoppingItems((prev) => {
+      const existingKeys = new Set(
+        prev.map((i) => `${i.recipe_id || ''}:${i.text.toLowerCase()}`)
+      );
+      const additions: ShoppingItem[] = [];
+      for (const line of scaledIngredients) {
+        const key = `${recipe.id}:${line.toLowerCase()}`;
+        if (existingKeys.has(key)) continue;
+        additions.push({
+          id: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text: line,
+          aisle: classifyIngredientAisle(line),
+          recipe_id: recipe.id,
+          recipe_title: `${recipe.title} (${targetServings} porsi)`,
+          checked: false
+        });
+      }
+      const next = [...additions, ...prev];
+      saveShoppingList(next);
+      pushToast(
+        'success',
+        additions.length > 0
+          ? `${additions.length} bahan (${targetServings} porsi) masuk Daftar Belanja.`
+          : 'Semua bahan resep ini sudah ada di Daftar Belanja.'
+      );
+      return next;
+    });
+  };
+
+  const handleToggleShoppingItem = (id: string) => {
+    setShoppingItems((prev) => {
+      const next = prev.map((item) =>
+        item.id === id ? { ...item, checked: !item.checked } : item
+      );
+      saveShoppingList(next);
+      return next;
+    });
+  };
+
+  const handleAddManualShoppingItem = (text: string, aisle: ShoppingAisle) => {
+    setShoppingItems((prev) => {
+      const next: ShoppingItem[] = [
+        {
+          id: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text,
+          aisle,
+          checked: false
+        },
+        ...prev
+      ];
+      saveShoppingList(next);
+      return next;
+    });
+    pushToast('info', `"${text}" ditambahkan ke Daftar Belanja.`);
+  };
+
+  const handleRemoveShoppingItem = (id: string) => {
+    setShoppingItems((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveShoppingList(next);
+      return next;
+    });
+  };
+
+  const handleClearCheckedShopping = () => {
+    setShoppingItems((prev) => {
+      const next = prev.filter((item) => !item.checked);
+      saveShoppingList(next);
+      return next;
+    });
+    pushToast('info', 'Bahan yang sudah dibeli telah dibersihkan.');
+  };
+
+  const handleClearAllShopping = () => {
+    saveShoppingList([]);
+    setShoppingItems([]);
+    pushToast('info', 'Daftar belanja dikosongkan.');
+  };
+
+  const handleSaveKitchenNote = (note: KitchenNote) => {
+    const updated = saveKitchenNote(note);
+    setKitchenNotes(updated);
+  };
+
   const handleOpenRecipe = (rec: RecipeRecord, autoPrint = false) => {
     setSelectedRecipe(rec);
     setRoute('detail');
@@ -151,30 +255,35 @@ export default function App() {
     pushToast('info', 'Anda telah keluar dari Panel Admin.');
   };
 
-  const handleJumpCategories = () => {
+  const handleJumpExplore = () => {
     setRoute('catalog');
     window.setTimeout(() => {
-      document.getElementById('kategori-section')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('jelajahi-section')?.scrollIntoView({ behavior: 'smooth' });
     }, 60);
   };
 
   const catNameMap = new Map(categories.map((c) => [c.id, c.name]));
+  const pendingShoppingCount = shoppingItems.filter((i) => !i.checked).length;
 
   return (
     <>
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />
 
-      {(route === 'catalog' || route === 'detail' || route === 'favorites') && (
+      {(route === 'catalog' ||
+        route === 'detail' ||
+        route === 'favorites' ||
+        route === 'shopping') && (
         <PublicNavbar
           activeView={route}
           favoriteCount={favoriteIds.length}
+          shoppingCount={pendingShoppingCount}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onNavigate={(view) => {
             setRoute(view);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          onJumpCategories={handleJumpCategories}
+          onJumpExplore={handleJumpExplore}
           onOpenAdmin={handleOpenAdmin}
         />
       )}
@@ -189,6 +298,7 @@ export default function App() {
           searchQuery={searchQuery}
           selectedCategoryId={selectedCategoryId}
           selectedDifficulty={selectedDifficulty}
+          onSearchChange={setSearchQuery}
           onSelectCategory={setSelectedCategoryId}
           onSelectDifficulty={setSelectedDifficulty}
           onResetFilters={() => {
@@ -208,8 +318,11 @@ export default function App() {
           recipe={selectedRecipe}
           categoryName={catNameMap.get(selectedRecipe.category_id) || 'Masakan Nusantara'}
           isFavorite={favoriteIds.includes(selectedRecipe.id)}
+          kitchenNote={kitchenNotes[selectedRecipe.id]}
           onBack={() => setRoute('catalog')}
           onToggleFavorite={handleToggleFavorite}
+          onAddToShoppingList={handleAddToShoppingList}
+          onSaveKitchenNote={handleSaveKitchenNote}
         />
       )}
 
@@ -224,8 +337,25 @@ export default function App() {
         />
       )}
 
+      {route === 'shopping' && (
+        <ShoppingListView
+          items={shoppingItems}
+          onToggleItem={handleToggleShoppingItem}
+          onAddManualItem={handleAddManualShoppingItem}
+          onRemoveItem={handleRemoveShoppingItem}
+          onClearChecked={handleClearCheckedShopping}
+          onClearAll={handleClearAllShopping}
+          onCopySuccess={(msg) => pushToast('success', msg)}
+          onBackToCatalog={() => setRoute('catalog')}
+        />
+      )}
+
       {route === 'admin_login' && (
-        <Suspense fallback={<div className="p-10 text-center text-sm text-[#526A63]">Memuat halaman login...</div>}>
+        <Suspense
+          fallback={
+            <div className="p-10 text-center text-sm text-[#526A63]">Memuat halaman login...</div>
+          }
+        >
           <AdminLoginView
             onSuccess={() => {
               setIsAdminAuthed(true);
@@ -248,7 +378,11 @@ export default function App() {
           }}
           onLogout={() => void handleAdminLogout()}
         >
-          <Suspense fallback={<div className="p-10 text-center text-sm text-[#526A63]">Memuat Panel Admin...</div>}>
+          <Suspense
+            fallback={
+              <div className="p-8 text-center text-sm text-[#526A63]">Memuat modul admin...</div>
+            }
+          >
             {adminTab === 'recipes' && (
               <AdminRecipesView
                 recipes={adminRecipes}

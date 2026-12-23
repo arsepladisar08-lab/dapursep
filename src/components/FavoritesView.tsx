@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ChefHat, Clock, Heart, HeartOff, Printer, Search, Users } from 'lucide-react';
+import { Clock, Heart, HeartOff, Printer, Search, Users } from 'lucide-react';
 import {
   formatDifficultyLabel,
   type CategoryRecord,
   type RecipeRecord
 } from '../types/contract';
+import { BrandLogo } from './BrandLogo';
 import { RecipeImage } from './RecipeImage';
 
 interface FavoritesViewProps {
@@ -39,11 +40,11 @@ export function FavoritesView({
       {/* Header Banner (.frame-talenan persis Stitch) */}
       <section className="frame-talenan rounded-[28px] border border-[#E4DDD0] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4DDD0] bg-white px-3.5 py-1 text-xs font-bold text-[#0F766E] tabular-nums">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] tabular-nums">
             <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             {savedRecipes.length} Resep Tersimpan
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#132A24]">
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#132A24]">
             Resep Favorit Saya
           </h1>
           <p className="mt-1 text-sm text-[#3D544E]">
@@ -171,9 +172,10 @@ export function FavoritesView({
       )}
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E4DDD0] pt-6 text-xs text-[#526A63]">
-        <div className="flex items-center gap-2">
-          <ChefHat className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-          <span>DapurResep — Katalog Resep Masakan Favorit Nusantara</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <BrandLogo size="sm" />
+          <span aria-hidden="true" className="text-[#CFC4B2]">·</span>
+          <span>Katalog Resep Masakan Favorit Nusantara</span>
         </div>
         <button
           type="button"
