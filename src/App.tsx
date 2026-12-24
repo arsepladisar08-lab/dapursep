@@ -7,6 +7,7 @@ import { PublicRecipeStudioModal, type StudioTab } from './components/PublicReci
 import { RecipeDetailView } from './components/RecipeDetailView';
 import { ShoppingListView } from './components/ShoppingListView';
 import { ToastViewport, type ToastItem } from './components/ToastViewport';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { loadFavoriteIds, saveFavoriteIds } from './lib/favoritesStorage';
 import {
   callGasApi,
@@ -48,7 +49,11 @@ const AdminSystemView = lazy(() =>
 type AppRoute = PublicView | 'admin_login' | 'admin';
 
 export default function App() {
-  const [route, setRoute] = useState<AppRoute>('catalog');
+  const [route, setRoute] = useState<AppRoute>(() => {
+    const view = new URLSearchParams(window.location.search).get('view');
+    if (view === 'favorites' || view === 'shopping') return view;
+    return 'catalog';
+  });
   const [adminTab, setAdminTab] = useState<AdminTab>('recipes');
   const [isAdminAuthed, setIsAdminAuthed] = useState<boolean>(() => Boolean(getSession()));
 
@@ -419,6 +424,8 @@ export default function App() {
           </Suspense>
         </AdminShell>
       )}
+
+      <PwaInstallBanner />
 
       <PublicRecipeStudioModal
         open={studioOpen}
